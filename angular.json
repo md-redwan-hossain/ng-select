@@ -1,14 +1,14 @@
 {
-  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
-  "cli": {
-    "analytics": false,
-    "schematicCollections": [
-      "@angular-eslint/schematics"
-    ]
-  },
-  "version": 1,
-  "newProjectRoot": "src",
-  "projects": {
+	"$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+	"cli": {
+		"analytics": false,
+		"schematicCollections": [
+			"@angular-eslint/schematics"
+		]
+	},
+	"version": 1,
+	"newProjectRoot": "src",
+	"projects": {
 		"ng-select": {
 			"projectType": "library",
 			"root": "src/ng-select",
@@ -25,7 +25,10 @@
 				"test": {
 					"builder": "@angular/build:karma",
 					"options": {
-						"polyfills": ["zone.js", "zone.js/testing"],
+						"polyfills": [
+							"zone.js",
+							"zone.js/testing"
+						],
 						"tsConfig": "src/ng-select/tsconfig.spec.json",
 						"watch": false,
 						"codeCoverage": true,
@@ -42,7 +45,10 @@
 				"lint": {
 					"builder": "@angular-eslint/builder:lint",
 					"options": {
-						"lintFilePatterns": ["src/ng-select/**/*.ts", "src/ng-select/**/*.html"]
+						"lintFilePatterns": [
+							"src/ng-select/**/*.ts",
+							"src/ng-select/**/*.html"
+						]
 					}
 				}
 			}
@@ -84,11 +90,18 @@
 							"base": "dist/demo"
 						},
 						"index": "src/demo/index.html",
-						"polyfills": ["zone.js"],
+						"polyfills": [
+							"zone.js"
+						],
 						"tsConfig": "src/demo/tsconfig.app.json",
 						"deployUrl": "/ng-select/",
-						"assets": ["src/demo/favicon.ico", "src/demo/assets"],
-						"styles": ["src/demo/styles.scss"],
+						"assets": [
+							"src/demo/favicon.ico",
+							"src/demo/assets"
+						],
+						"styles": [
+							"src/demo/styles.scss"
+						],
 						"scripts": [],
 						"browser": "src/demo/main.ts"
 					},
@@ -112,6 +125,10 @@
 									"maximumWarning": "100kb"
 								}
 							]
+						},
+						"development": {
+							"optimization": false,
+							"sourceMap": true
 						}
 					}
 				},
@@ -123,6 +140,9 @@
 					"configurations": {
 						"production": {
 							"buildTarget": "demo:build:production"
+						},
+						"development": {
+							"buildTarget": "demo:build:development"
 						}
 					}
 				}
@@ -144,7 +164,10 @@
 				"test": {
 					"builder": "@angular/build:karma",
 					"options": {
-						"polyfills": ["zone.js", "zone.js/testing"],
+						"polyfills": [
+							"zone.js",
+							"zone.js/testing"
+						],
 						"tsConfig": "src/ng-option-highlight/tsconfig.spec.json",
 						"watch": false,
 						"codeCoverage": true,
@@ -154,36 +177,39 @@
 				"lint": {
 					"builder": "@angular-eslint/builder:lint",
 					"options": {
-						"lintFilePatterns": ["src/ng-option-highlight/**/*.ts", "src/ng-option-highlight/**/*.html"]
+						"lintFilePatterns": [
+							"src/ng-option-highlight/**/*.ts",
+							"src/ng-option-highlight/**/*.html"
+						]
 					}
 				}
 			}
 		}
 	},
-  "schematics": {
-    "@schematics/angular:component": {
-      "type": "component"
-    },
-    "@schematics/angular:directive": {
-      "type": "directive"
-    },
-    "@schematics/angular:service": {
-      "type": "service"
-    },
-    "@schematics/angular:guard": {
-      "typeSeparator": "."
-    },
-    "@schematics/angular:interceptor": {
-      "typeSeparator": "."
-    },
-    "@schematics/angular:module": {
-      "typeSeparator": "."
-    },
-    "@schematics/angular:pipe": {
-      "typeSeparator": "."
-    },
-    "@schematics/angular:resolver": {
-      "typeSeparator": "."
-    }
-  }
+	"schematics": {
+		"@schematics/angular:component": {
+			"type": "component"
+		},
+		"@schematics/angular:directive": {
+			"type": "directive"
+		},
+		"@schematics/angular:service": {
+			"type": "service"
+		},
+		"@schematics/angular:guard": {
+			"typeSeparator": "."
+		},
+		"@schematics/angular:interceptor": {
+			"typeSeparator": "."
+		},
+		"@schematics/angular:module": {
+			"typeSeparator": "."
+		},
+		"@schematics/angular:pipe": {
+			"typeSeparator": "."
+		},
+		"@schematics/angular:resolver": {
+			"typeSeparator": "."
+		}
+	}
 }

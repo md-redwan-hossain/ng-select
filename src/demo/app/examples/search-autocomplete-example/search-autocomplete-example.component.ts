@@ -18,7 +18,12 @@ export class SearchAutocompleteExampleComponent implements OnInit {
 	people$: Observable<Person[]>;
 	peopleLoading = false;
 	peopleInput$ = new Subject<string>();
-	selectedPersons: Person[] = <any>[{ name: 'Karyn Wright' }, { name: 'Other' }];
+	// selectedPersons: Person[] = <any>[{ name: 'Karyn Wright' }, { name: 'Other' }];
+	selectedPersons: Person[] = [];
+
+	onSearch(e) {
+		console.log(e);
+	}
 
 	ngOnInit() {
 		this.loadPeople();

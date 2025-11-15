@@ -9,9 +9,11 @@
 	[hideSelected]="true"
 	[trackByFn]="trackByFn"
 	[minTermLength]="2"
+
 	[loading]="peopleLoading"
 	typeToSearchText="Please enter 2 or more characters"
 	[typeahead]="peopleInput$"
+	(search)="onSearch($event)"
 	[(ngModel)]="selectedPersons">
 </ng-select>
 <br />

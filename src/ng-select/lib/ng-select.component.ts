@@ -111,14 +111,14 @@ export class NgSelectComponent implements OnChanges, OnInit, AfterViewInit, Cont
 	readonly markFirst = input(true, { transform: booleanAttribute });
 	readonly placeholder = input<string>(this.config.placeholder);
 	readonly fixedPlaceholder = input<boolean>(true);
-	readonly notFoundText = input<string>(undefined);
-	readonly typeToSearchText = input<string>(undefined);
+	readonly notFoundText = input<string>();
+	readonly typeToSearchText = input<string>();
 	readonly preventToggleOnRightClick = input<boolean>(false);
-	readonly addTagText = input<string>(undefined);
-	readonly loadingText = input<string>(undefined);
-	readonly clearAllText = input<string>(undefined);
+	readonly addTagText = input<string>();
+	readonly loadingText = input<string>();
+	readonly clearAllText = input<string>();
 	readonly dropdownPosition = input<DropdownPosition>('auto');
-	readonly appendTo = input<string>(undefined);
+	readonly appendTo = input<string>();
 	readonly outsideClickEvent = input<'click' | 'mousedown'>(this.config.outsideClickEvent);
 	readonly loading = input(false, { transform: booleanAttribute });
 	readonly closeOnSelect = input(true, { transform: booleanAttribute });
@@ -126,8 +126,8 @@ export class NgSelectComponent implements OnChanges, OnInit, AfterViewInit, Cont
 	readonly selectOnTab = input(false, { transform: booleanAttribute });
 	readonly openOnEnter = input(undefined, { transform: booleanAttribute });
 	readonly maxSelectedItems = input<number, unknown>(undefined, { transform: numberAttribute });
-	readonly groupBy = input<string | ((value: any) => any)>(undefined);
-	readonly groupValue = input<GroupValueFn>(undefined);
+	readonly groupBy = input<string | ((value: any) => any)>();
+	readonly groupValue = input<GroupValueFn>();
 	readonly bufferAmount = input(4, { transform: numberAttribute });
 	readonly virtualScroll = input<boolean, unknown>(undefined, { transform: booleanAttribute });
 	readonly selectableGroup = input(false, { transform: booleanAttribute });
@@ -146,7 +146,7 @@ export class NgSelectComponent implements OnChanges, OnInit, AfterViewInit, Cont
 	readonly minTermLength = input(0, { transform: numberAttribute });
 	readonly editableSearchTerm = input(false, { transform: booleanAttribute });
 	readonly ngClass = input(null);
-	readonly typeahead = input<Subject<string>>(undefined);
+	readonly typeahead = input<Subject<string>>();
 	readonly multiple = input(false, { transform: booleanAttribute });
 	readonly addTag = input<boolean | AddTagFn>(false);
 	readonly searchable = input(true, { transform: booleanAttribute });
@@ -164,9 +164,9 @@ export class NgSelectComponent implements OnChanges, OnInit, AfterViewInit, Cont
 	readonly keyDownFn = input<(_: KeyboardEvent) => boolean>((_: KeyboardEvent) => true);
 
 	// models
-	readonly bindLabel = model<string>(undefined);
-	readonly bindValue = model<string>(undefined);
-	readonly appearance = model<string>(undefined);
+	readonly bindLabel = model<string>();
+	readonly bindValue = model<string>();
+	readonly appearance = model<string>();
 	readonly isOpen = model<boolean>(false);
 	readonly items = model<readonly any[]>([]);
 
@@ -191,6 +191,11 @@ export class NgSelectComponent implements OnChanges, OnInit, AfterViewInit, Cont
 
 	// computed
 	readonly disabled = computed(() => this.readonly() || this._disabled());
+
+	readonly isTypeaheadObserved = computed(() => {
+		return this.typeahead()?.observed ?? false;
+	});
+
 	readonly clearSearchOnAddValue = computed(() => {
 		if (isDefined(this.clearSearchOnAdd())) {
 			return this.clearSearchOnAdd();
@@ -242,15 +247,15 @@ export class NgSelectComponent implements OnChanges, OnInit, AfterViewInit, Cont
 	// private variables
 	private readonly _defaultLabel = 'label';
 	private readonly _editableSearchTerm = computed(() => this.editableSearchTerm() && !this.multiple());
-	private _focused: boolean;
+	private _focused: boolean = false;
 	private _injector = inject(Injector);
 	private _isComposing = false;
-	private _itemsAreUsed: boolean;
+	private _itemsAreUsed: boolean = false;
 	private readonly _keyPress$ = new Subject<string>();
-	private _manualOpen: boolean;
+	private _manualOpen: boolean = false;
 	private _pressedKeys: string[] = [];
 	private _primitive: any;
-	private readonly _searchTerm = signal<string>(null);
+	private readonly _searchTerm = signal<string | null>(null);
 	private readonly _validTerm = computed(() => {
 		const term = this._searchTerm()?.trim();
 		return term && term.length >= this.minTermLength();
@@ -290,30 +295,25 @@ export class NgSelectComponent implements OnChanges, OnInit, AfterViewInit, Cont
 		return this.selectedItems.length > 0;
 	}
 
-	get currentPanelPosition(): DropdownPosition {
-		if (this.dropdownPanel()) {
-			return this.dropdownPanel().currentPosition;
-		}
-		return undefined;
-	}
-
 	get showAddTag() {
 		if (!this._validTerm()) {
 			return false;
 		}
 
-		const term = this.searchTerm.toLowerCase().trim();
+		const term = this.searchTerm?.toLowerCase().trim();
 		return (
 			this.addTag() &&
-			!this.itemsList.filteredItems.some((x) => x.label.toLowerCase() === term) &&
-			((!this.hideSelected() && this.isOpen()) || !this.selectedItems.some((x) => x.label.toLowerCase() === term)) &&
+			!this.itemsList.filteredItems.some((x) => x.label?.toLowerCase() === term) &&
+			((!this.hideSelected() && this.isOpen()) || !this.selectedItems.some((x) => x.label?.toLowerCase() === term)) &&
 			!this.loading()
 		);
 	}
 
 	clearItem = (item: any) => {
 		const option = this.selectedItems.find((x) => x.value === item);
-		this.unselect(option);
+		if (option) {
+			this.unselect(option);
+		}
 	};
 
 	ngOnInit() {
@@ -370,7 +370,7 @@ export class NgSelectComponent implements OnChanges, OnInit, AfterViewInit, Cont
 	handleKeyCode($event: KeyboardEvent) {
 		const target = $event.target;
 
-		if (this.clearButton() && this.clearButton().nativeElement === target) {
+		if (this.clearButton() && this.clearButton()?.nativeElement === target) {
 			this.handleKeyCodeClear($event);
 		} else {
 			this.handleKeyCodeInput($event);
@@ -514,7 +514,7 @@ export class NgSelectComponent implements OnChanges, OnInit, AfterViewInit, Cont
 			return;
 		}
 
-		if (!this.typeahead()?.observed && !this.addTag() && this.itemsList.noItemsToSelect) {
+		if (!this.isTypeaheadObserved() && !this.addTag() && this.itemsList.noItemsToSelect) {
 			return;
 		}
 		this.isOpen.set(true);
@@ -580,11 +580,11 @@ export class NgSelectComponent implements OnChanges, OnInit, AfterViewInit, Cont
 	}
 
 	focus() {
-		this.searchInput().nativeElement.focus();
+		this.searchInput()?.nativeElement.focus();
 	}
 
 	blur() {
-		this.searchInput().nativeElement.blur();
+		this.searchInput()?.nativeElement.blur();
 	}
 
 	unselect(item: NgOption) {
@@ -602,13 +602,18 @@ export class NgSelectComponent implements OnChanges, OnInit, AfterViewInit, Cont
 	selectTag() {
 		let tag;
 		if (isFunction(this.addTag())) {
-			tag = (<AddTagFn>this.addTag())(this.searchTerm);
+			if (this.searchTerm) {
+				tag = (<AddTagFn>this.addTag())(this.searchTerm);
+			}
 		} else {
-			tag = this._primitive ? this.searchTerm : { [this.bindLabel()]: this.searchTerm };
+			const label = this.bindLabel();
+			if (label) {
+				tag = this._primitive ? this.searchTerm : { [label]: this.searchTerm };
+			}
 		}
 
-		const handleTag = (item) =>
-			this.typeahead()?.observed || !this.isOpen() ? this.itemsList.mapItem(item, null) : this.itemsList.addItem(item);
+		const handleTag = (item: any) =>
+			this.isTypeaheadObserved() || !this.isOpen() ? this.itemsList.mapItem(item, null) : this.itemsList.addItem(item);
 		if (isPromise(tag)) {
 			tag.then((item) => this.select(handleTag(item))).catch(() => {});
 		} else if (tag) {
@@ -623,13 +628,14 @@ export class NgSelectComponent implements OnChanges, OnInit, AfterViewInit, Cont
 	focusOnClear() {
 		this.blur();
 		if (this.clearButton()) {
-			this.clearButton().nativeElement.focus();
+			this.clearButton()?.nativeElement.focus();
 		}
 	}
 
 	trackByOption = (_: number, item: NgOption) => {
-		if (this.trackByFn()) {
-			return this.trackByFn()(item.value);
+		const fn = this.trackByFn();
+		if (fn) {
+			return fn(item.value);
 		}
 
 		return item;
@@ -638,15 +644,15 @@ export class NgSelectComponent implements OnChanges, OnInit, AfterViewInit, Cont
 	showNoItemsFound() {
 		const empty = this.itemsList.filteredItems.length === 0;
 		return (
-			((empty && !this.typeahead()?.observed && !this.loading()) ||
-				(empty && this.typeahead()?.observed && this._validTerm() && !this.loading())) &&
+			((empty && !this.isTypeaheadObserved() && !this.loading()) ||
+				(empty && this.isTypeaheadObserved() && this._validTerm() && !this.loading())) &&
 			!this.showAddTag
 		);
 	}
 
 	showTypeToSearch() {
 		const empty = this.itemsList.filteredItems.length === 0;
-		return empty && this.typeahead()?.observed && !this._validTerm() && !this.loading();
+		return empty && this.isTypeaheadObserved() && !this._validTerm() && !this.loading();
 	}
 
 	onCompositionStart() {
@@ -668,11 +674,12 @@ export class NgSelectComponent implements OnChanges, OnInit, AfterViewInit, Cont
 		}
 
 		this._searchTerm.set(term);
-		if (this.typeahead()?.observed && (this._validTerm() || this.minTermLength() === 0)) {
-			this.typeahead().next(term);
+
+		if (this.isTypeaheadObserved() && (this._validTerm() || this.minTermLength() === 0)) {
+			this.typeahead()?.next(term);
 		}
 
-		if (!this.typeahead()?.observed) {
+		if (!this.isTypeaheadObserved()) {
 			this.itemsList.filter(term);
 			if (this.isOpen()) {
 				this.itemsList.markSelectedOrDefault(this.markFirst());
@@ -739,10 +746,10 @@ export class NgSelectComponent implements OnChanges, OnInit, AfterViewInit, Cont
 		if (items.length > 0 && this.hasValue) {
 			this.itemsList.mapSelectedItems();
 		}
-		if (this.isOpen() && isDefined(this.searchTerm) && !this.typeahead()?.observed) {
+		if (this.isOpen() && isDefined(this.searchTerm) && !this.isTypeaheadObserved()) {
 			this.itemsList.filter(this.searchTerm);
 		}
-		if (this.typeahead()?.observed || this.isOpen()) {
+		if (this.isTypeaheadObserved() || this.isOpen()) {
 			this.itemsList.markSelectedOrDefault(this.markFirst());
 		}
 	}
@@ -928,8 +935,8 @@ export class NgSelectComponent implements OnChanges, OnInit, AfterViewInit, Cont
 
 	private _changeSearch(searchTerm: string) {
 		this._searchTerm.set(searchTerm);
-		if (this.typeahead()?.observed) {
-			this.typeahead().next(searchTerm);
+		if (this.isTypeaheadObserved()) {
+			this.typeahead()?.next(searchTerm);
 		}
 	}
 
@@ -1067,7 +1074,8 @@ export class NgSelectComponent implements OnChanges, OnInit, AfterViewInit, Cont
 	 *  @returns `true` if virtual scroll is enabled, `false` otherwise
 	 */
 	private getVirtualScroll(config: NgSelectConfig): boolean {
-		return isDefined(this.virtualScroll) ? this.virtualScroll() : this.isVirtualScrollDisabled(config);
+		const vs = this.virtualScroll();
+		return vs ? vs : this.isVirtualScrollDisabled(config);
 	}
 
 	/**
